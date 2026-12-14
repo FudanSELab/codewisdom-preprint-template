@@ -1,0 +1,366 @@
+%% ==========================================================================
+%%  Example paper for the Fudan CodeWisdom preprint template (codewisdom.cls)
+%%  Compile:  latexmk -pdf main.tex      (pdfLaTeX + BibTeX, arXiv-friendly)
+%% ==========================================================================
+\documentclass[10pt]{codewisdom}
+% Options: a4paper | 11pt | times | authoryear | lineno | nologos | norunninghead
+
+\usepackage{codewisdom-common}   % common macros: boxes, algorithms, tables, notes, ...
+% \usepackage[final]{codewisdom-common}  % ... with notes hidden and \revised text in black
+
+% ---- paper-specific macros --------------------------------------------------
+\newcommand{\tool}{\textsc{CodeSage}\xspace}        % your approach / tool
+\newcommand{\bench}{\textsc{CodeSage-Bench}\xspace}  % your benchmark / dataset
+% \newnote{alice}{Alice}{violet}                    % one note command per co-author
+
+% ---- title block ----------------------------------------------------------
+\title{\titlehl{CodeSage}: A Concise Two-Line Title for\\
+       Your Fudan CodeWisdom Preprint}
+\shorttitle{CodeSage}                 % right side of the running head
+
+% Authors: separate names with commas. Lines break only between names and are
+% balanced automatically; an explicit \\ still forces a break.
+% \authormark{...} adds the superscript that links a name to its affiliations
+% and to the notes below (several marks: \authormark{1,2,*}).
+\author{First Author\authormark{1,*}, Second Author\authormark{1,*}, Third Author\authormark{2},
+        Fourth Author\authormark{1}, Fifth Author\authormark{3}, Sixth Author\authormark{1,2},
+        Seventh Author\authormark{2,\dag}, Eighth Author\authormark{1,\dag}}
+
+% Affiliations: one \affiliation per line
+\affiliation{\authormark{1}College of Computer Science and Artificial Intelligence, Fudan University}
+\affiliation{\authormark{2}Another Institution}
+\affiliation{\authormark{3}A Third Institution}
+
+% Author notes: an unnumbered footnote on page 1, one \authornote per line
+\authornote{\authormark{*}Equal contribution.}
+\authornote{\authormark{\dag}Corresponding authors.}
+
+% Lines shown at the bottom of the abstract box (all optional)
+\keywords{Large Language Models, Code Generation, Empirical Study}
+% \email[Name]{address}: repeatable, the name is optional; any author can be
+% listed (e.g. the first author), so it is not tied to the corresponding authors
+\email[First Author]{first@fudan.edu.cn}
+\email[Eighth Author]{eighth@fudan.edu.cn}
+\codelink{https://github.com/your-org/your-repo}
+% \projectpage{https://your-project-page}
+% \metainfo[\faCalendar*]{Date}{\today}
+
+% Bottom-left note on page 1 (optional)
+\preprintnote{Preprint.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document is the example paper of the Fudan CodeWisdom preprint template. It
+reproduces the look of recent lab-branded arXiv preprints: a header with the Fudan
+University emblem and the CodeWisdom logo, a title whose system name is set in Fudan
+blue, an abstract framed in a lightly tinted box, and section headings, captions,
+links and highlight boxes that all share the same accent colour. The body is set in
+Libertinus Serif with Fira Sans for headings, both of which compile with pdf\LaTeX{}
+on arXiv. Replace this text with your own abstract; the keywords, email and
+code lines below are configured in the preamble and can be removed individually.
+\end{abstract}
+
+% ==========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Large language models (LLMs) are now routinely used to write, review and repair code
+\citep{chen2021codex,hou2024llm4se}. This paragraph shows a normal body paragraph with
+numeric citations \citep{jimenez2024swebench,yang2024sweagent}; use the
+\texttt{authoryear} class option for author--year citations. Du \etal \citep{du2024classeval}
+is written with \verb|\etal|; the other abbreviation macros (\verb|\eg|, \verb|\ie|,
+\verb|\etc|, \verb|\wrt|, \verb|\vs|, \verb|\cf|) come from \texttt{codewisdom-common.sty},
+while paper-specific names such as \tool and \bench are defined in the preamble of \texttt{main.tex}. Links, citations and
+cross references (\cref{sec:study}, \cref{fig:overview}, \cref{tab:main},
+\cref{alg:repair}) are coloured in Fudan blue.
+
+Empirical software engineering papers usually state their research questions up front.
+The \texttt{rqs} list numbers them automatically and they can be referenced with
+\verb|\ref| or \verb|\cref| (\eg \cref{rq:effect}):
+
+\begin{rqs}
+  \item \label{rq:effect} How effective is \tool compared with existing approaches?
+  \item \label{rq:ablation} How much does each component contribute to the overall effectiveness?
+  \item \label{rq:failure} Why does \tool fail, and what are the implications for future tools?
+\end{rqs}
+
+\tool combines two complementary operations: \circled{1} \emph{context retrieval}, which
+collects project-specific code, and \circled{2} \emph{test-guided refinement}, which feeds
+failing tests back to the model. In summary, this paper makes the following contributions:
+\begin{itemize}
+  \item A short statement of the first contribution, which may span more than one
+        line without breaking the alignment of the bullet list.
+  \item A short statement of the second contribution.
+  \item A short statement of the third contribution, \eg a released benchmark.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      font=\sffamily\small,
+      stage/.style={draw=cwblue, fill=cwtint, rounded corners=3pt, line width=0.7pt,
+                    minimum width=3.3cm, minimum height=1.25cm, align=center},
+      arrow/.style={-{Stealth[length=6pt]}, line width=0.9pt, draw=cwblue}]
+    \node[stage] (a) {\textbf{\color{cwblue}Data Collection}\\[-1pt]\footnotesize repositories, issues};
+    \node[stage, right=1.0cm of a] (b) {\textbf{\color{cwblue}Approach}\\[-1pt]\footnotesize retrieval + generation};
+    \node[stage, right=1.0cm of b] (c) {\textbf{\color{cwblue}Evaluation}\\[-1pt]\footnotesize RQ1--RQ3};
+    \draw[arrow] (a) -- (b);
+    \draw[arrow] (b) -- (c);
+  \end{tikzpicture}
+  \caption{Overview of \tool. Figures are drawn in TikZ with the template colours
+    \texttt{cwblue} and \texttt{cwtint}, or included with \texttt{\textbackslash includegraphics}
+    from the \texttt{figures/} folder.}
+  \label{fig:overview}
+\end{figure}
+
+% ==========================================================================
+\section{Background and Related Work}
+\label{sec:related}
+
+\subsection{LLMs for Code}
+Subsections are set in blue Fira Sans, one step smaller than sections. Paragraph-level
+headings use \verb|\paragraph|.
+
+\paragraph{Run-in heading.} A run-in heading starts a paragraph in bold serif; write
+its full stop yourself. It is useful for structuring longer subsections without adding
+another numbered level.
+
+\subsection{Repository-Level Tasks}
+Benchmarks such as SWE-bench \citep{jimenez2024swebench} evaluate models on real GitHub
+issues, and agent scaffolds such as SWE-agent \citep{yang2024sweagent} let models act on
+a repository through tools. \Cref{tab:compare} shows a feature comparison built with
+\verb|\cmark|, \verb|\pmark| and \verb|\xmark|.
+
+\begin{table}[t]
+  \centering
+  \caption{Feature comparison with existing benchmarks (illustrative).
+    \cmark{} full, \pmark{} partial and \xmark{} no support.}
+  \label{tab:compare}
+  \small
+  \begin{tabular}{l r c c c}
+    \toprule
+    \headrow \textbf{Benchmark} & \textbf{Tasks} & \textbf{Real Issues} & \textbf{Executable} & \textbf{Multi-Language} \\
+    \midrule
+    Benchmark A & 2,294 & \cmark & \cmark & \xmark \\
+    Benchmark B &   500 & \cmark & \cmark & \pmark \\
+    Benchmark C &   164 & \xmark & \cmark & \xmark \\
+    \midrule
+    \bench (ours) & 1,000 & \cmark & \cmark & \cmark \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==========================================================================
+\section{Approach}
+\label{sec:approach}
+
+Inline math such as $\hat{y} = \argmax_{y} p_\theta(y \mid x)$ and display math use
+Libertinus math, which matches the body font; \verb|\argmax|, \verb|\E|, \verb|\norm|
+and \verb|\abs| are defined in \texttt{codewisdom-common.sty}:
+\begin{equation}
+  \mathcal{L}(\theta) = - \E_{(x,y) \sim \mathcal{D}} \bigl[\log p_\theta(y \mid x)\bigr]
+  + \lambda \norm{\theta}_2^2 .
+  \label{eq:loss}
+\end{equation}
+
+\Cref{alg:repair} shows the algorithm style: blue rules and keywords, grey line numbers
+and comments. Lines can be labelled and referenced, \eg \cref{line:test}.
+
+\begin{algorithm}[t]
+  \caption{Test-guided repair loop of \tool (illustrative).}
+  \label{alg:repair}
+  \begin{algorithmic}[1]
+    \Require issue $q$, repository $R$, attempt budget $k$
+    \Ensure a patch $\Delta$ that passes the tests, or \textsc{None}
+    \State $C \gets \Call{Retrieve}{q, R}$ \Comment{project-specific context}
+    \For{$i \gets 1$ \To\ $k$}
+      \State $\Delta \gets \Call{Generate}{q, C}$
+      \If{\Call{RunTests}{$R, \Delta$}} \label{line:test}
+        \State \Return $\Delta$
+      \EndIf
+      \LineComment{feed the failing test output back to the model}
+      \State $C \gets C \cup \Call{Feedback}{R, \Delta}$
+    \EndFor
+    \State \Return \textsc{None}
+  \end{algorithmic}
+\end{algorithm}
+
+Code is typeset with the \texttt{cwcode} listings style (set as the default), and inline
+identifiers with \verb|\code|, \eg \code{pass\_at\_k}:
+
+\begin{lstlisting}[language=Python]
+def pass_at_k(n: int, c: int, k: int) -> float:
+    """Unbiased estimator of pass@k (Chen et al., 2021)."""
+    if n - c < k:
+        return 1.0
+    return 1.0 - prod(1.0 - k / i for i in range(n - c + 1, n + 1))
+\end{lstlisting}
+
+Prompts go in a \texttt{promptbox}; case studies and other titled material in a
+\texttt{cwbox}:
+
+\begin{promptbox}{Prompt Template for Patch Generation}
+You are an experienced software engineer. Given the issue description \{issue\} and
+the relevant code \{context\}, produce a minimal patch that resolves the issue without
+changing unrelated behaviour.
+\end{promptbox}
+
+\begin{table}[t]
+  \centering
+  \caption{Example results table (placeholder numbers). Best results are in bold and
+    second-best results are underlined.}
+  \label{tab:main}
+  \small
+  \begin{tabular}{l ccc ccc}
+    \toprule
+    \headrow & \multicolumn{3}{c}{\textbf{Benchmark A}} & \multicolumn{3}{c}{\textbf{Benchmark B}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+    \headrow \textbf{Approach} & Pass@1 & Pass@5 & CodeBLEU & Pass@1 & Pass@5 & CodeBLEU \\
+    \midrule
+    Baseline A  & 31.2 & 45.8 & 0.412 & 22.5 & 36.1 & 0.388 \\
+    Baseline B  & \second{35.7} & \second{49.3} & \second{0.437} & \second{26.0} & \second{39.4} & 0.401 \\
+    Baseline C  & 33.9 & 47.1 & 0.421 & 24.8 & 38.0 & \second{0.405} \\
+    \midrule
+    \tool (ours) & \best{41.6} & \best{55.2} & \best{0.468} & \best{30.3} & \best{44.7} & \best{0.429} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==========================================================================
+\section{Empirical Study}
+\label{sec:study}
+
+\Cref{tab:main} shows a results table. Use \verb|\headrow| to tint the header row,
+\verb|\best{}| and \verb|\second{}| to mark the best and second-best values. The
+numbers are placeholders.
+
+\subsection{RQ1: Effectiveness}
+Findings are numbered automatically and can be referenced with \verb|\cref|
+(see \cref{fd:effect}); \texttt{rqanswer} summarises the answer to a research question.
+
+\begin{finding}[label=fd:effect]
+\tool outperforms all baselines on both benchmarks. State each finding as one sentence
+that the reader can quote, followed by a short explanation if needed.
+\end{finding}
+
+\begin{rqanswer}{RQ1}
+\tool resolves 41.6\% of the tasks on Benchmark A, 5.9 points above the strongest baseline.
+\end{rqanswer}
+
+\subsection{RQ2: Ablation Study}
+\Cref{tab:ablation} marks changes with \verb|\up{}| and \verb|\down{}|.
+
+\begin{table}[t]
+  \centering
+  \caption{Ablation study on Benchmark A (placeholder numbers).}
+  \label{tab:ablation}
+  \small
+  \begin{tabular}{l ll}
+    \toprule
+    \headrow \textbf{Variant} & \textbf{Pass@1} & \textbf{Pass@5} \\
+    \midrule
+    \tool (full)              & 41.6 & 55.2 \\
+    \quad w/o retrieval       & 33.1\,\down{8.5} & 47.0\,\down{8.2} \\
+    \quad w/o refinement      & 37.4\,\down{4.2} & 52.9\,\down{2.3} \\
+    \quad + larger budget     & 42.3\,\up{0.7}   & 56.0\,\up{0.8} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{finding}
+Removing the retrieval component causes the largest drop, indicating that project-specific
+context is the main source of improvement.
+\end{finding}
+
+\begin{takeaway}[Implication]
+Use the unnumbered \texttt{takeaway} box for implications, lessons learned or practical
+recommendations; its title is given as an optional argument.
+\end{takeaway}
+
+% ==========================================================================
+\section{Threats to Validity}
+\label{sec:threats}
+\paragraph{Internal validity.} Describe threats arising from implementation choices.
+\TODO{add the data-leakage threat}
+\paragraph{External validity.} Describe threats to the generalisability of the results,
+\eg the \tbd programming languages not covered. \revised{Text changed in a revision is
+wrapped in \texttt{\textbackslash revised\{\}} and printed in teal; the \texttt{final}
+option of \texttt{codewisdom-common} prints it in black and hides all notes.}
+
+% ==========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+Summarise the paper in one paragraph. The template keeps a single-column layout with
+one-inch margins, which suits arXiv preprints and technical reports.
+
+\section*{Acknowledgments}
+Acknowledge funding and people here.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% ==========================================================================
+\clearpage
+\appendix
+\section{Template Cheat Sheet}
+\label{app:cheatsheet}
+
+\Cref{tab:cheat-cls} lists the title-block commands of \texttt{codewisdom.cls};
+\cref{tab:cheat-macro} lists the common macros in \texttt{codewisdom-common.sty}.
+Paper-specific macros (\eg \verb|\tool|) belong in the preamble of \texttt{main.tex}.
+
+\begin{table}[h]
+  \centering
+  \caption{Title-block commands provided by \texttt{codewisdom.cls}.}
+  \label{tab:cheat-cls}
+  \small
+  \begin{tabularx}{\textwidth}{>{\ttfamily}l X}
+    \toprule
+    \headrow \normalfont\textbf{Command} & \textbf{Purpose} \\
+    \midrule
+    \textbackslash titlehl\{X\}             & Colour the system name in the title \\
+    \textbackslash shorttitle\{X\}          & Right-hand side of the running head \\
+    \textbackslash author\{A, B, ...\}       & Comma-separated names; balanced lines, never split inside a name \\
+    \textbackslash authormark\{1,*\}           & Superscript mark linking names to affiliations and notes \\
+    \textbackslash affiliation\{...\}       & One line of affiliations (may be repeated) \\
+    \textbackslash authornote\{...\}        & Equal-contribution / corresponding-author footnote (repeatable) \\
+    \textbackslash keywords, \textbackslash email[Name]\{addr\} & Lines at the bottom of the abstract box \\
+    \textbackslash codelink, \textbackslash projectpage    & Link lines at the bottom of the abstract box \\
+    \textbackslash metainfo[icon]\{L\}\{V\} & Any other labelled line in the abstract box \\
+    \textbackslash preprintnote\{...\}      & Small note at the bottom left of page 1 \\
+    \textbackslash groupname, \textbackslash runningleft & Group name in the header / running head \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Common macros defined in \texttt{codewisdom-common.sty}.}
+  \label{tab:cheat-macro}
+  \small
+  \begin{tabularx}{\textwidth}{>{\ttfamily}l X}
+    \toprule
+    \headrow \normalfont\textbf{Command / environment} & \textbf{Purpose} \\
+    \midrule
+    \textbackslash eg \textbackslash ie \textbackslash etal \textbackslash etc \textbackslash wrt \textbackslash vs \textbackslash cf \textbackslash aka
+                                              & Abbreviations without doubled full stops \\
+    rqs                                       & Numbered research questions (RQ1, RQ2, \dots) \\
+    finding, rqanswer\{RQ1\}                  & Numbered finding box; answer-to-RQ box \\
+    takeaway[Title], cwbox\{T\}, promptbox\{T\} & Implication box; titled box; monospace prompt box \\
+    algorithm + algorithmic                   & Blue-ruled algorithms; \textbackslash ForEach, \textbackslash LineComment, \textbackslash Break \\
+    lstlisting, \textbackslash code\{x\}      & Code blocks (style cwcode) and inline identifiers \\
+    \textbackslash model\{X\}                 & Model names in small caps \\
+    \textbackslash headrow \textbackslash best \textbackslash second & Header-row tint, best and second-best values \\
+    \textbackslash cmark \textbackslash pmark \textbackslash xmark   & Full / partial / no support marks \\
+    \textbackslash up\{x\} \textbackslash down\{x\} & Gains and drops in tables \\
+    \textbackslash circled\{1\}               & Blue circled step numbers \\
+    \textbackslash argmax \textbackslash argmin \textbackslash E \textbackslash R \textbackslash abs \textbackslash norm & Math shortcuts \\
+    \textbackslash TODO \textbackslash tbd \textbackslash newnote  & Drafting notes (hidden by the \texttt{final} option) \\
+    \textbackslash revised\{...\}             & Revision highlight (black under the \texttt{final} option) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

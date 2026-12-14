@@ -1,0 +1,198 @@
+%% ==========================================================================
+%%  codewisdom-common.sty -- common macros shared by all Fudan CodeWisdom preprints
+%%
+%%  Usage (after \documentclass{codewisdom}):
+%%      \usepackage{codewisdom-common}           % drafting notes visible
+%%      \usepackage[final]{codewisdom-common}    % hide notes, black \revised text
+%%
+%%  This file holds only macros shared by all papers and should not need
+%%  per-paper edits (link it from the Overleaf master project). Paper-specific
+%%  macros such as \tool, \bench or per-author notes go in the paper's main.tex.
+%%
+%%   1. Abbreviations                (\eg \ie \etal \etc \wrt \vs \cf \aka)
+%%   2. Research questions           (rqs list)
+%%   3. Highlight boxes              (finding, rqanswer, takeaway, cwbox, promptbox)
+%%   4. Algorithms                   (algorithm + algpseudocode, Fudan-blue style)
+%%   5. Code listings                (cwcode style, \code{}, \model{})
+%%   6. Tables                       (\headrow \best \second \cmark \xmark \pmark \up \down)
+%%   7. Inline symbols               (\circled{1} -> blue negative circled digit)
+%%   8. Math                         (\argmax \argmin \E \R \abs \norm \indicator)
+%%   9. Drafting notes and revisions (\TODO \tbd \newnote \revised)
+%% ==========================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{codewisdom-common}[2026/12/14 v1.0 Common macros for Fudan CodeWisdom preprints]
+
+\@ifclassloaded{codewisdom}{}{%
+  \PackageError{codewisdom-common}{This package needs \protect\documentclass{codewisdom}}%
+    {It relies on the colours, fonts and packages loaded by codewisdom.cls.}}
+
+\newif\ifcwnotes    \cwnotestrue
+\newif\ifcwrevision \cwrevisiontrue
+\DeclareOption{final}{\cwnotesfalse\cwrevisionfalse}
+\ProcessOptions\relax
+
+%% ---- 1. Abbreviations ----------------------------------------------------
+%% No doubled punctuation: "\etc." gives "etc." (not "etc.."), and both
+%% "\eg x" and "\eg, x" give "e.g., x".
+\DeclareRobustCommand\cw@onedot{\futurelet\@let@token\cw@@onedot}
+\def\cw@@onedot{\ifx\@let@token.\else.\null\fi\xspace}
+\DeclareRobustCommand\cw@comma{\futurelet\@let@token\cw@@comma}
+\def\cw@@comma{\ifx\@let@token,\else,\fi\xspace}
+\newcommand{\eg}{e.g.\cw@comma}
+\newcommand{\ie}{i.e.\cw@comma}
+\newcommand{\etal}{et~al\cw@onedot}
+\newcommand{\etc}{etc\cw@onedot}
+\newcommand{\wrt}{w.r.t\cw@onedot}
+\newcommand{\vs}{vs\cw@onedot}
+\newcommand{\cf}{cf\cw@onedot}
+\newcommand{\aka}{a.k.a\cw@onedot}
+
+%% ---- 2. Research questions -----------------------------------------------
+%% \begin{rqs} \item \label{rq:x} ... \end{rqs}  ->  RQ1:, RQ2:, ...
+%% \cref{rq:x} and \ref{rq:x} both print "RQ1".
+\newlist{rqs}{enumerate}{1}
+\setlist[rqs]{label={\sffamily\bfseries\color{cwblue}RQ\arabic*:},
+  ref={RQ\arabic*}, leftmargin=3.1em, labelsep=0.5em, itemsep=3pt}
+\crefformat{rqsi}{#2#1#3}
+\Crefformat{rqsi}{#2#1#3}
+
+%% ---- 3. Highlight boxes --------------------------------------------------
+\tcbset{cwbase/.style={enhanced, breakable, colback=cwtint, colframe=cwblue,
+  boxrule=0pt, leftrule=2.5pt, arc=2pt, outer arc=2pt, sharp corners=west,
+  left=8pt, right=8pt, top=5pt, bottom=5pt, before skip=10pt, after skip=10pt,
+  fontupper=\normalsize}}
+\newcommand{\cw@boxhead}[2]{{\sffamily\bfseries\color{cwblue}#1\ #2:}\ }
+
+% \begin{finding}[label=fd:x] ... \end{finding}     -> "Finding 1: ..."  (\cref -> Finding 1)
+\newtcolorbox[auto counter, crefname={Finding}{Findings}]{finding}[1][]{cwbase,
+  before upper={\cw@boxhead{\faSearch}{Finding~\thetcbcounter}}, #1}
+
+% \begin{rqanswer}{RQ1} ... \end{rqanswer}           -> "Answer to RQ1: ..."
+\newtcolorbox{rqanswer}[2][]{cwbase,
+  before upper={\cw@boxhead{\faCommentDots[regular]}{Answer to #2}}, #1}
+
+% \begin{takeaway}[Implication] ... \end{takeaway}   -> unnumbered, title optional
+\newtcolorbox{takeaway}[1][Takeaway]{cwbase,
+  before upper={\cw@boxhead{\faLightbulb[regular]}{#1}}}
+
+% \begin{cwbox}{Title} ... \end{cwbox}               -> framed box with a title bar
+\newtcolorbox{cwbox}[2][]{enhanced, breakable, colback=white, colframe=cwframe,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=4pt, bottom=5pt,
+  colbacktitle=cwtint, coltitle=cwblue, fonttitle=\sffamily\bfseries\small,
+  title={#2}, before skip=10pt, after skip=10pt, #1}
+
+% \begin{promptbox}{Title} ... \end{promptbox}       -> cwbox in small monospace
+%   (escape { } % # _ & $ in the prompt text, or use a verbatim lstlisting inside)
+\newtcolorbox{promptbox}[2][]{enhanced, breakable, colback=white, colframe=cwframe,
+  boxrule=0.6pt, arc=3pt, left=8pt, right=8pt, top=4pt, bottom=5pt,
+  colbacktitle=cwtint, coltitle=cwblue, fonttitle=\sffamily\bfseries\small,
+  title={\faTerminal\ #2}, fontupper=\ttfamily\small,
+  before skip=10pt, after skip=10pt, #1}
+
+%% ---- 4. Algorithms -------------------------------------------------------
+%% algorithm + algpseudocode are loaded by the class. Style: blue rules,
+%% blue bold keywords, grey line numbers and comments.
+%%   \begin{algorithm}[t]
+%%     \caption{...}\label{alg:x}
+%%     \begin{algorithmic}[1]
+%%       \Require ...   \Ensure ...
+%%       \ForEach{$x \in X$} \State ... \EndFor     (\For{$i \gets 1$ \To\ $n$} too)
+%%       \LineComment{a full-line comment}
+%%     \end{algorithmic}
+%%   \end{algorithm}
+\renewcommand\fs@ruled{\def\@fs@cfont{\small}\let\@fs@capt\floatc@ruled
+  \def\@fs@pre{{\color{cwblue}\hrule height 0.9pt depth 0pt}\kern3pt}%
+  \def\@fs@post{\kern3pt{\color{cwblue}\hrule height 0.9pt}\relax}%
+  \def\@fs@mid{\kern3pt{\color{cwrule}\hrule height 0.4pt}\kern3pt}%
+  \let\@fs@iftopcapt\iftrue}
+\restylefloat{algorithm}
+\captionsetup[algorithm]{font=small, labelfont=cwlabel, labelsep=quad}
+\newcommand{\cw@kw}[1]{\textbf{\color{cwblue}#1}}
+\algrenewcommand\algorithmicrequire{\cw@kw{Input:}}
+\algrenewcommand\algorithmicensure{\cw@kw{Output:}}
+\algrenewcommand\algorithmicif{\cw@kw{if}}
+\algrenewcommand\algorithmicthen{\cw@kw{then}}
+\algrenewcommand\algorithmicelse{\cw@kw{else}}
+\algrenewcommand\algorithmicfor{\cw@kw{for}}
+\algrenewcommand\algorithmicforall{\cw@kw{for all}}
+\algrenewcommand\algorithmicwhile{\cw@kw{while}}
+\algrenewcommand\algorithmicdo{\cw@kw{do}}
+\algrenewcommand\algorithmicrepeat{\cw@kw{repeat}}
+\algrenewcommand\algorithmicuntil{\cw@kw{until}}
+\algrenewcommand\algorithmicloop{\cw@kw{loop}}
+\algrenewcommand\algorithmicend{\cw@kw{end}}
+\algrenewcommand\algorithmicreturn{\cw@kw{return}}
+\algrenewcommand\algorithmicfunction{\cw@kw{function}}
+\algrenewcommand\algorithmicprocedure{\cw@kw{procedure}}
+\algnewcommand\algorithmicforeach{\cw@kw{for each}}
+\algnewcommand\To{\cw@kw{to}}                      % \For{$i \gets 1$ \To\ $k$}
+\algdef{S}[FOR]{ForEach}[1]{\algorithmicforeach\ #1\ \algorithmicdo}
+\algnewcommand\algorithmicbreak{\cw@kw{break}}
+\algnewcommand\Break{\algorithmicbreak}
+\algnewcommand\algorithmiccontinue{\cw@kw{continue}}
+\algnewcommand\Continue{\algorithmiccontinue}
+\algrenewcommand\alglinenumber[1]{{\scriptsize\sffamily\color{cwgray}#1}}
+\algrenewcommand\algorithmiccomment[1]{\hfill{\color{cwgray}\(\triangleright\)~#1}}
+\algnewcommand\LineComment[1]{\State{\color{cwgray}\(\triangleright\)~#1}}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\crefname{ALG@line}{Line}{Lines}
+% Uncomment to drop the "end for / end if" lines and save space:
+% \algtext*{EndFor}\algtext*{EndIf}\algtext*{EndWhile}\algtext*{EndFunction}\algtext*{EndProcedure}
+
+%% ---- 5. Code -------------------------------------------------------------
+\newcommand{\code}[1]{\texttt{#1}}                  % inline identifiers
+\newcommand{\model}[1]{\textsc{#1}}                % model names, e.g. \model{GPT-5}
+\lstdefinestyle{cwcode}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{cwblue}\bfseries,
+  commentstyle=\color{cwgray},
+  stringstyle=\color{FudanRed!75!black},
+  numberstyle=\tiny\sffamily\color{cwgray},
+  numbers=left, numbersep=7pt, xleftmargin=23.2pt, framexleftmargin=18pt,
+  xrightmargin=4pt, backgroundcolor=\color{FudanBlue!3}, frame=leftline,
+  rulecolor=\color{cwblue}, framerule=1.2pt, framesep=4pt,
+  aboveskip=8pt, belowskip=6pt,
+  breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, tabsize=2, upquote=true,
+}
+\lstset{style=cwcode}
+\crefname{lstlisting}{Listing}{Listings}
+
+%% ---- 6. Tables -----------------------------------------------------------
+\newcommand{\headrow}{\rowcolor{cwheadrow}}          % tinted header row
+\newcommand{\best}[1]{\textbf{#1}}                   % best result
+\newcommand{\second}[1]{\underline{#1}}              % second-best result
+\newcommand{\cmark}{\textcolor{CodeWisdomTeal!85!black}{\ding{51}}}   % yes
+\newcommand{\xmark}{\textcolor{FudanRed!80!black}{\ding{55}}}        % no
+\newcommand{\pmark}{\textcolor{orange!90!black}{\faAdjust}}          % partial
+\newcommand{\up}[1]{\textcolor{CodeWisdomTeal!80!black}{\scriptsize$\uparrow$#1}}  % gain
+\newcommand{\down}[1]{\textcolor{FudanRed!85!black}{\scriptsize$\downarrow$#1}}    % drop
+
+%% ---- 7. Inline symbols ---------------------------------------------------
+%% \circled{1} ... \circled{10}  ->  blue negative circled digits
+\newcommand{\circled}[1]{{\color{cwblue}\ding{\numexpr 181+#1\relax}}}
+
+%% ---- 8. Math -------------------------------------------------------------
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\indicator}{\mathbb{1}}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+%% ---- 9. Drafting notes and revisions ------------------------------------
+%% \cwnotesfalse    hides every note (\TODO, \tbd and \newnote commands)
+%% \cwrevisionfalse prints \revised{...} text in black
+%% The package option [final] does both.
+\colorlet{cwrevise}{CodeWisdomTeal!70!black}
+% \newnote{cmd}{Label}{colour} defines \cmd{text} -> [Label: text]
+\newcommand{\newnote}[3]{%
+  \expandafter\newcommand\csname #1\endcsname[1]{%
+    \ifcwnotes{\sffamily\footnotesize\color{#3}[#2: ##1]}\fi}}
+\newnote{TODO}{TODO}{FudanRed}
+% Per-author notes belong in each paper's main.tex, e.g. \newnote{alice}{Alice}{violet}
+\newcommand{\tbd}{\ifcwnotes\textcolor{FudanRed}{\textbf{??}}\else??\fi\xspace} % missing number
+\newcommand{\revised}[1]{\ifcwrevision{\color{cwrevise}#1}\else#1\fi}
+
+\endinput
