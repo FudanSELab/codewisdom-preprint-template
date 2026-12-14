@@ -13,8 +13,8 @@
 | --- | --- |
 | `codewisdom.cls` | 模板类文件：版式、配色、字体、首页标题区和摘要框 |
 | `codewisdom-common.sty` | 通用宏：缩写、RQ 列表、Finding 等强调框、算法、代码、表格符号、数学、批注。只放所有论文共用的部分，不需要按论文改 |
-| `main.tex` | 示例论文，演示全部功能，可以直接在上面改 |
-| `references.bib` | 示例参考文献 |
+| `example.tex` | 示例论文，演示全部功能；写自己的论文时另建 `main.tex`（见「开始写论文」） |
+| `example.bib` | 示例论文的参考文献 |
 | `figures/` | 放论文图片的文件夹 |
 | `logos/cw-fudan-emblem.pdf` | 复旦校徽（矢量，复旦蓝） |
 | `logos/cw-codewisdom-logo.png` | CodeWisdom 团队 logo |
@@ -26,20 +26,30 @@ logo 文件名都加了 `cw-` 前缀，避免和 TeX Live 里已有的同名文�
 用 pdfLaTeX + BibTeX，和 arXiv 的默认流程一致：
 
 ```bash
-latexmk -pdf main.tex
+latexmk -pdf example.tex   # 编译示例论文；自己的论文换成 main.tex
 ```
 
 Overleaf 上把编译器设为 pdfLaTeX 即可。
 
+## 开始写论文
+
+`example.tex` 演示了模板的全部功能，`example.bib` 是它的参考文献，两者都留作参考，不要直接在上面写。写自己的论文时：
+
+1. 新建 `main.tex`：可以把 `example.tex` 整个复制过去再删改，也可以只复制导言区。
+2. 参考文献放在自己的 `.bib` 里（例如 `refs.bib`），在 `main.tex` 里写 `\bibliography{refs}`。
+3. 本地用 `cp example.tex main.tex` 开始，用 `latexmk -pdf main.tex` 编译。Overleaf 上用 New File 新建 `main.tex`，把 `example.tex` 的内容粘贴进去，再在 Menu → Main document 里选 `main.tex`。
+
+`example.tex` 和 `example.bib` 不再需要时可以删掉，模板本身只依赖 `codewisdom.cls`、`codewisdom-common.sty` 和 `logos/`。
+
 ## 在 Overleaf 上使用
 
-**一键新建**：点击页面顶部的 **Open in Overleaf** 按钮，会在你自己的 Overleaf 账号里新建一个基于模板的项目，编译器已设为 pdfLaTeX，直接在 `main.tex` 上写即可。按钮导入的是最新 release 里的 `codewisdom-preprint-template.zip`，模板更新后按钮自动指向新版本。
+**一键新建**：点击页面顶部的 **Open in Overleaf** 按钮，会在你自己的 Overleaf 账号里新建一个基于模板的项目，编译器已设为 pdfLaTeX，打开就能编译示例论文 `example.tex`；然后按「开始写论文」新建自己的 `main.tex`。按钮导入的是最新 release 里的 `codewisdom-preprint-template.zip`，模板更新后按钮自动指向新版本。
 
 **组内维护母版项目**（方便统一更新已有论文）：
 
 1. **建母版项目（只需一个人做一次）**：用上面的按钮新建一个项目，改名作为母版，共享给组员，只读权限即可。
 2. **写新论文**：打开母版项目 → Menu → Copy Project，得到一份自己的副本，直接在上面写；也可以直接点按钮新建。
-3. **给已有论文换模板**：在论文项目里 New File → From Another Project，从母版项目链接 `codewisdom.cls` 和 `codewisdom-common.sty`，再新建 `logos/` 文件夹并把两个 logo 链接进去。链接文件不能在子项目里编辑，但母版更新后，点击该文件选 Refresh 就能同步。然后把 `main.tex` 的文档类改成 `\documentclass{codewisdom}`，加上 `\usepackage{codewisdom-common}`。
+3. **给已有论文换模板**：在论文项目里 New File → From Another Project，从母版项目链接 `codewisdom.cls` 和 `codewisdom-common.sty`，再新建 `logos/` 文件夹并把两个 logo 链接进去。链接文件不能在子项目里编辑，但母版更新后，点击该文件选 Refresh 就能同步。然后把论文主文件的文档类改成 `\documentclass{codewisdom}`，加上 `\usepackage{codewisdom-common}`。
 
 不用 Overleaf 时，可以直接 clone 本仓库，或从 [Releases](https://github.com/FudanSELab/codewisdom-preprint-template/releases/latest) 下载 zip。
 
@@ -127,11 +137,11 @@ Overleaf 上把编译器设为 pdfLaTeX 即可。
 
 ## 提交 arXiv
 
-上传 `main.tex`、`codewisdom.cls`、`codewisdom-common.sty`、`logos/` 文件夹、图片，以及编译生成的 `main.bbl`（arXiv 不运行 BibTeX）。
+上传论文主文件（如 `main.tex`）、`codewisdom.cls`、`codewisdom-common.sty`、`logos/` 文件夹、图片，以及编译生成的同名 `.bbl`（如 `main.bbl`，arXiv 不运行 BibTeX）。
 
 ## 维护
 
 修改模板后，在本地编译确认无警告，然后发布新的 release，附上两个文件（Open in Overleaf 按钮和 Example PDF 徽章都指向最新 release，不用改链接）：
 
-- `codewisdom-preprint-template.zip`：`codewisdom.cls`、`codewisdom-common.sty`、`main.tex`、`references.bib`、`README.md`、`logos/`，文件放在压缩包根目录；
-- `codewisdom-preprint-example.pdf`：编译好的 `main.pdf`。
+- `codewisdom-preprint-template.zip`：`codewisdom.cls`、`codewisdom-common.sty`、`example.tex`、`example.bib`、`README.md`、`logos/`，文件放在压缩包根目录；
+- `codewisdom-preprint-example.pdf`：编译好的 `example.pdf`。

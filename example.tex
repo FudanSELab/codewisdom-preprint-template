@@ -1,6 +1,7 @@
 %% ==========================================================================
 %%  Example paper for the Fudan CodeWisdom preprint template (codewisdom.cls)
-%%  Compile:  latexmk -pdf main.tex      (pdfLaTeX + BibTeX, arXiv-friendly)
+%%  Compile:  latexmk -pdf example.tex   (pdfLaTeX + BibTeX, arXiv-friendly)
+%%  For your own paper, create main.tex (e.g. copy this file) and your own .bib
 %% ==========================================================================
 \documentclass[10pt]{codewisdom}
 % Options: a4paper | 11pt | times | authoryear | lineno | nologos | norunninghead
@@ -72,7 +73,7 @@ numeric citations \citep{jimenez2024swebench,yang2024sweagent}; use the
 \texttt{authoryear} class option for author--year citations. Du \etal \citep{du2024classeval}
 is written with \verb|\etal|; the other abbreviation macros (\verb|\eg|, \verb|\ie|,
 \verb|\etc|, \verb|\wrt|, \verb|\vs|, \verb|\cf|) come from \texttt{codewisdom-common.sty},
-while paper-specific names such as \tool and \bench are defined in the preamble of \texttt{main.tex}. Links, citations and
+while paper-specific names such as \tool and \bench are defined in the preamble of the paper's main file (here \texttt{example.tex}). Links, citations and
 cross references (\cref{sec:study}, \cref{fig:overview}, \cref{tab:main},
 \cref{alg:repair}) are coloured in Fudan blue.
 
@@ -299,7 +300,7 @@ one-inch margins, which suits arXiv preprints and technical reports.
 Acknowledge funding and people here.
 
 \bibliographystyle{plainnat}
-\bibliography{references}
+\bibliography{example}
 
 % ==========================================================================
 \clearpage
@@ -309,7 +310,7 @@ Acknowledge funding and people here.
 
 \Cref{tab:cheat-cls} lists the title-block commands of \texttt{codewisdom.cls};
 \cref{tab:cheat-macro} lists the common macros in \texttt{codewisdom-common.sty}.
-Paper-specific macros (\eg \verb|\tool|) belong in the preamble of \texttt{main.tex}.
+Paper-specific macros (\eg \verb|\tool|) belong in the preamble of the paper's main file.
 
 \begin{table}[h]
   \centering

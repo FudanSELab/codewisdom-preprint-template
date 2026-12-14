@@ -10,7 +10,8 @@
 *.toc
 *.lof
 *.lot
-main.pdf
+/main.pdf
+/example.pdf
 
 # Release assets and OS files
 *.zip
