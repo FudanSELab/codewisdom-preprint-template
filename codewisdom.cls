@@ -59,7 +59,7 @@
 \RequirePackage{microtype}
 
 %% ----------------------------- colors ------------------------------------
-%% FudanBlue follows Fudan University's visual identity (as in fdulogo.sty).
+%% FudanBlue is the Fudan University blue.
 \PassOptionsToPackage{table}{xcolor}
 \RequirePackage{xcolor}
 \RequirePackage{colortbl}

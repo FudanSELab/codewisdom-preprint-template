@@ -3,7 +3,7 @@
 [![Open in Overleaf](https://img.shields.io/badge/Open%20in-Overleaf-47A141?logo=overleaf&logoColor=white)](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2FFudanSELab%2Fcodewisdom-preprint-template%2Freleases%2Flatest%2Fdownload%2Fcodewisdom-preprint-template.zip&engine=pdflatex)
 [![Example PDF](https://img.shields.io/badge/Example-PDF-0E419C)](https://github.com/FudanSELab/codewisdom-preprint-template/releases/latest/download/codewisdom-preprint-example.pdf)
 
-复旦大学 CodeWisdom 团队的 arXiv / 技术报告 LaTeX 模板。版式参考了近期带机构品牌的 preprint：首页页眉放机构 logo，标题里的系统名、章节标题、图表标号、链接和强调框统一使用机构色。这里的机构色是复旦蓝 `#0E419C`，取自 fduthesis 宏包中按复旦大学视觉识别规范定义的 `FudanBlue`。
+复旦大学 CodeWisdom 团队的 arXiv / 技术报告 LaTeX 模板。版式参考了近期带机构品牌的 preprint：首页页眉放机构 logo，标题里的系统名、章节标题、图表标号、链接和强调框统一使用机构色。这里的机构色是复旦蓝 `#0E419C`（颜色名 `FudanBlue`）。
 
 ![示例论文前三页](preview.png)
 
@@ -19,7 +19,7 @@
 | `logos/cw-fudan-emblem.pdf` | 复旦校徽（矢量，复旦蓝） |
 | `logos/cw-codewisdom-logo.png` | CodeWisdom 团队 logo |
 
-复旦校徽的矢量图形来自 TeX Live 自带的 `fduthesis` 宏包（`fdulogo.sty`，LPPL 1.3c），这里重新导出成了复旦蓝。logo 文件名都加了 `cw-` 前缀，因为 TeX Live 里已经有同名的黑色 `fudan-emblem.pdf`，不加前缀会被优先找到。
+logo 文件名都加了 `cw-` 前缀，避免和 TeX Live 里已有的同名文件冲突。
 
 ## 编译
 
